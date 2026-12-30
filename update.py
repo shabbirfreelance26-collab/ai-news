@@ -13,6 +13,9 @@ FEEDS = {
     "Google AI": "https://blog.google/technology/ai/rss/",
     "Google DeepMind": "https://blog.google/technology/google-deepmind/rss/",
     "Claude / Anthropic": "https://news.google.com/rss/search?q=Anthropic+Claude&hl=en-US&gl=US&ceid=US:en",
+    "ChatGPT": "https://news.google.com/rss/search?q=ChatGPT&hl=en-US&gl=US&ceid=US:en",
+    "Gemini": "https://news.google.com/rss/search?q=Google+Gemini+AI&hl=en-US&gl=US&ceid=US:en",
+    "Antigravity": "https://news.google.com/rss/search?q=Google+Antigravity&hl=en-US&gl=US&ceid=US:en",
     "Hugging Face": "https://huggingface.co/blog/feed.xml",
     "TechCrunch AI": "https://techcrunch.com/category/artificial-intelligence/feed/",
 }
