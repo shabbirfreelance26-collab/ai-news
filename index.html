@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>আজকের AI আপডেট</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: auto; padding: 16px; line-height: 1.6; }
+  input, select { font: inherit; padding: 8px; margin: 0 6px 6px 0; }
+  article { border: 1px solid #8884; border-radius: 10px; padding: 14px; margin: 12px 0; }
+  article h3 { margin: 4px 0; font-size: 1.05rem; }
+  small { opacity: .7; }
+</style>
+</head>
+<body>
+<h1>আজকের AI আপডেট</h1>
+<p><small id="status">লোড হচ্ছে...</small></p>
+<input id="search" type="search" placeholder="খুঁজুন...">
+<select id="source"><option value="">সব AI</option></select>
+<select id="period">
+  <option value="1">গত ২৪ ঘণ্টা</option>
+  <option value="7" selected>গত ৭ দিন</option>
+</select>
+<main id="list"></main>
+
+<script>
+const $ = id => document.getElementById(id);
+let items = [];
+
+function add(parent, tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+
+const dayTime = iso => new Date(iso).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" });
+
+function render() {
+  const word = $("search").value.toLowerCase();
+  const since = Date.now() - $("period").value * 86400000;
+  const shown = items.filter(i =>
+    new Date(i.date) >= since &&
+    (!$("source").value || i.source === $("source").value) &&
+    (i.title + " " + i.summary).toLowerCase().includes(word));
+
+  $("list").replaceChildren();
+  if (!shown.length) add($("list"), "p", "কোনো আপডেট পাওয়া যায়নি।");
+  for (const i of shown) {
+    const card = add($("list"), "article", "");
+    add(card, "small", i.source + " · " + dayTime(i.date));
+    const link = add(add(card, "h3", ""), "a", i.title);
+    link.href = i.link;
+    link.target = "_blank";
+    link.rel = "noopener";
+    add(card, "div", i.summary);
+  }
+}
+
+fetch("news.json", { cache: "no-store" })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(data => {
+    items = data.items;
+    $("status").textContent = "শেষ আপডেট: " + dayTime(data.updated) +
+      (data.failed.length ? " · পাওয়া যায়নি: " + data.failed.join(", ") : "");
+    for (const name of new Set(items.map(i => i.source))) add($("source"), "option", name);
+    render();
+  })
+  .catch(() => $("status").textContent = "news.json লোড হয়নি।");
+
+["search", "source", "period"].forEach(id => $(id).addEventListener("input", render));
+</script>
+</body>
+</html>
