@@ -11,7 +11,7 @@ from html import unescape
 FEEDS = {
     "OpenAI": "https://openai.com/news/rss.xml",
     "Google AI": "https://blog.google/technology/ai/rss/",
-    "Google DeepMind": "https://deepmind.google/blog/rss.xml",
+    "Google DeepMind": "https://blog.google/technology/google-deepmind/rss/",
     "Claude / Anthropic": "https://news.google.com/rss/search?q=Anthropic+Claude&hl=en-US&gl=US&ceid=US:en",
     "Hugging Face": "https://huggingface.co/blog/feed.xml",
     "TechCrunch AI": "https://techcrunch.com/category/artificial-intelligence/feed/",
@@ -64,6 +64,22 @@ def parse_feed(xml_bytes, source):
     return items
 
 
+def tidy(items):
+    """একই খবর একবার রাখে; শিরোনামের পুনরাবৃত্তি হওয়া সারাংশ বাদ দেয়।"""
+    seen, result = set(), []
+    for item in items:
+        # Google News শিরোনামের শেষে " - পত্রিকার নাম" যোগ করে
+        title = item["title"]
+        if "news.google.com" in item["link"]:
+            title = title.rsplit(" - ", 1)[0]
+            item["summary"] = ""
+        key = re.sub(r"\W+", "", title.lower())
+        if key not in seen:
+            seen.add(key)
+            result.append(item)
+    return result
+
+
 def main():
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(days=DAYS)
@@ -85,6 +101,7 @@ def main():
         raise SystemExit("কোনো feed পড়া যায়নি")
 
     all_items.sort(key=lambda i: i["date"], reverse=True)
+    all_items = tidy(all_items)
     with open("news.json", "w", encoding="utf-8") as file:
         json.dump({"updated": now.isoformat(), "failed": failed, "items": all_items},
                   file, ensure_ascii=False, indent=1)
