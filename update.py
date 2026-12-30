@@ -91,7 +91,7 @@ def main():
                 items = parse_feed(response.read(), source)
             recent = [i for i in items if datetime.fromisoformat(i["date"]) >= cutoff]
             recent.sort(key=lambda i: i["date"], reverse=True)
-            all_items += recent[:PER_SOURCE]
+            all_items += recent[:5 if "news.google.com" in url else PER_SOURCE]
             print(f"OK   {source}: {len(recent[:PER_SOURCE])}")
         except Exception as error:
             failed.append(source)
